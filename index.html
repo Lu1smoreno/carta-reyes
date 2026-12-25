@@ -142,7 +142,7 @@ legend{padding:0;margin-bottom:8px;font-weight:600}
 .favorito{grid-column:span 2}.favorito .marco{aspect-ratio:1}
 .lema{padding:10px 12px;border-radius:8px;background:var(--vino);color:#fff;font-size:17px;font-weight:600;line-height:1.35}
 .favorito h3{font-size:clamp(28px,2.7vw,40px)}
-.nota{display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:18px 14px;border-radius:12px;background:var(--vino);color:#fff}
+.nota{grid-column:span var(--n2,1);display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:18px 14px;border-radius:12px;background:var(--vino);color:#fff}
 .nota h3{font-size:clamp(25px,3.4vw,52px)}
 .nota .caravana{width:min(100%,560px);margin-block:auto}.nota .caravana *{animation:none}
 .nota .btn{align-self:flex-start;padding-inline:16px}
@@ -228,7 +228,7 @@ dialog[open]{animation:panel .32s cubic-bezier(.2,.8,.2,1)}
 @media(min-width:700px){
   .rejilla{grid-template-columns:repeat(3,minmax(0,1fr));gap:52px 20px}
   .marco{aspect-ratio:2/3}
-  .nota{grid-column:span 2;padding:28px}
+  .nota{grid-column:span var(--n3,1);padding:28px}
   .segundo{grid-column:auto}.favorito:not(.segundo){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.segundo .marco{aspect-ratio:2/3}.segundo h3{font-size:clamp(20px,1.8vw,25px)}.segundo .lema{font-size:15px}
   .favorito:not(.segundo) .marco{aspect-ratio:auto;height:100%}.favorito .rey{max-width:100%}.favorito:not(.segundo) .datos{padding-top:0;height:100%}
   .globo{font-size:16px;padding:10px 14px}.ir{font-size:16px}
@@ -244,7 +244,7 @@ dialog[open]{animation:panel .32s cubic-bezier(.2,.8,.2,1)}
   .decide .dentro{grid-template-columns:repeat(2,minmax(0,1fr));gap:64px;align-items:start}
   .escena{min-height:620px}
 }
-@media(min-width:1100px){.rejilla{grid-template-columns:repeat(4,minmax(0,1fr))}.nota{grid-column:span 3;padding:40px}
+@media(min-width:1100px){.rejilla{grid-template-columns:repeat(4,minmax(0,1fr))}.nota{grid-column:span var(--n4,1);padding:28px}
   .segundo{grid-column:span 2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.segundo .marco{aspect-ratio:auto;height:100%}.segundo .datos{padding-top:0;height:100%}.segundo h3{font-size:clamp(28px,2.7vw,40px)}.segundo .lema{font-size:17px}}
 @media(min-width:900px){.saludo p{max-width:none}.horizonte{height:clamp(200px,28svh,420px)}.paso .caravana{width:min(44vw,56svh)}}
 
@@ -433,6 +433,20 @@ const REGALOS = [
     ganas: 4,
     estilos: ["elegante", "practico"],
     resena: "Dice «este chico tiene la vida resuelta». Que lo diga ella, porque a mí no me creen."
+  },
+  {
+    id: "perfume",
+    nombre: "Perfume Hugo Boss The Scent Elixir for Him",
+    tienda: "Perfumerías Aromas",
+    categoria: "Cuidado personal",
+    precio: 69.95,
+    aproximado: false,
+    link: "https://www.aromas.es/boss-the-scent-elixir-for-him-parfum-intense-hombre/140401M.html?dwvar_140401M_Tamano=100%20ml&quantity=1",
+    imagen: "",
+    detalle: "El del bote rojo, 100 ml",
+    ganas: 3,
+    estilos: ["elegante"],
+    resena: "Todavía no me lo he puesto y ya me han preguntado qué llevo. Era jabón, pero yo he sonreído."
   },
   {
     id: "abrigo",
@@ -662,6 +676,11 @@ ksix: ["#d3dad8", `${sombra(118,268,86,8)}
  <g transform="rotate(-8 96 130)"><rect x="56" y="54" width="80" height="152" rx="14" fill="#1b181b"/><rect x="61" y="59" width="70" height="142" rx="10" fill="url(#g-pantalla)"/><rect x="84" y="64" width="24" height="7" rx="3.5" fill="#1b181b"/>
  <circle cx="96" cy="134" r="22" fill="none" stroke="#fff" stroke-width="3.5"/><path fill="#fff" d="m99 119-12 18h8l-3 13 13-19h-8Z"/></g>
  <rect x="146" y="180" width="42" height="36" rx="13" fill="#fff"/><path fill="#dcd8d4" d="M175 180q13 0 13 13v10q0 13-13 13h-10q14-4 14-16v-8q0-10-4-12Z"/><path stroke="#c4bfba" stroke-width="1.6" d="M146 194h42"/><circle cx="167" cy="203" r="2.2" fill="#5fa06c"/>`],
+perfume: ["#e3d3c6", `${sombra(128,272,66,8)}
+ <path fill="#b98a2f" d="M88 60h64q4 0 4 4v46H84V64q0-4 4-4Z"/><path fill="#8f6a22" d="M134 60h18q4 0 4 4v46h-22Z"/><path fill="#e2bd6a" d="M90 60h10v50H90z"/><path fill="#f0d592" d="M86 60h68v5H84q0-4 2-5Z"/>
+ <path fill="#7a5a1c" d="M94 110h52v9H94z"/>
+ <path fill="#a3182c" d="M66 118h108q10 0 10 10v132q0 10-10 10H66q-10 0-10-10V128q0-10 10-10Z"/><path fill="#7c0f20" d="M150 118h24q10 0 10 10v132q0 10-10 10h-40q22-70 16-152Z"/><path fill="#d0394c" d="M66 126q2-3 6-3h5v140h-5q-6 0-6-5Z"/><path fill="#c42a3e" d="M66 118h108q5 0 8 4H58q3-4 8-4Z"/>
+ <path fill="none" stroke="#e2bd6a" stroke-width="1.600" d="M88 158h64v64H88z"/><path fill="#e2bd6a" d="M104 176h32v3h-32zM98 188h44v5H98zM108 202h24v3h-24z"/>`],
 cartera: ["#c9b9a6", `<path fill="#000" opacity=".14" d="M42 226h164l12 14q-6 8-16 8H52q-8 0-10-8Z"/>
  <g transform="rotate(-4 120 170)"><path fill="#4d6f5f" d="M60 104h112v40H60z"/><path fill="#3d5a4d" d="M66 110h100v30H66z"/><circle cx="116" cy="124" r="9" fill="#4d6f5f"/>
  <rect x="74" y="112" width="96" height="50" rx="6" fill="#e2bd6a"/><path fill="#b98a2f" d="M74 122h96v9H74z"/>
@@ -766,7 +785,7 @@ const FRASES = {
   elevable: "Sube más alto que mi camello.", base: "Fresquita, como noche en el desierto.", rayban: "Con tanta estrella, me hacen falta.",
   cable: "Más corto que mi lista de entregas.", ksix: "Carga más que mi camello.", proyector: "¿Echan la de los tres Reyes?",
   despertador: "Yo madrugo cada 6 de enero.", abrigo: "Esto abriga más que mi capa.", camisa: "Blanquísima. Ojo con el roscón.",
-  pantalon: "Con esa raya, hasta el camello posa.", zapatos: "Cómodos, por favor: yo vengo andando.", camiseta: "Gordita y buena, como el roscón.", cartera: "Yo llevo el oro en un cofre. Pesa más.", maquinilla: "Mi barba ni tocarla, ¿eh?", limpiaparabrisas: "Así se ve bien la estrella."
+  pantalon: "Con esa raya, hasta el camello posa.", zapatos: "Cómodos, por favor: yo vengo andando.", camiseta: "Gordita y buena, como el roscón.", perfume: "Lo pido para mi camello. Urge.", cartera: "Yo llevo el oro en un cofre. Pesa más.", maquinilla: "Mi barba ni tocarla, ¿eh?", limpiaparabrisas: "Así se ve bien la estrella."
 };
 const BUSCANDO = ["Mis pajes están buscando el enlace.", "Un paje lo busca. Otro busca al paje.", "Mis pajes lo buscan. Van en camello."];
 
@@ -789,6 +808,8 @@ const tarjeta = g => `<article class="regalo${g.favorito ? (g === FAV[0] ? " fav
 $("#rejilla").innerHTML = [...G].sort((a, b) => !!b.favorito - !!a.favorito).map(tarjeta).join("") + `<aside class="nota"><div class="caravana" data-caravana aria-hidden="true"></div><h3>¿Mucho donde elegir?</h3><p>Dime cuánto quieres gastar y los camellos hacen el resto.</p><a class="btn claro" href="#decide">Que decidan ellos</a></aside>`;
 
 $$("[data-caravana]").forEach(c => c.innerHTML = [0, 1, 2].map(camello).join(""));
+// El panel burdeos ocupa los huecos que queden en la última fila, haya los regalos que haya
+[[2, FAV.length], [3, FAV.length && 1], [4, FAV.length]].forEach(([c, extra]) => $(".nota").style.setProperty("--n" + c, c - (G.length + extra) % c));
 
 /* ---------- Filtros ---------- */
 const ficha = (n, v, t, c) => `<label class="ficha"><input type="radio" name="${n}" id="${n}-${esc(v).replace(/\W/g, "")}" value="${esc(v)}" ${c ? "checked" : ""}><span>${esc(t)}</span></label>`;
