@@ -160,6 +160,16 @@ legend{padding:0;margin-bottom:8px;font-weight:600}
 .combo .total{font-size:22px;font-weight:700;line-height:1.25;margin-top:auto}
 .combo .btn{align-self:flex-start}
 
+/* ---------- Bote ---------- */
+.bote{background:#dfe3e4}
+.bote .dentro{display:grid;gap:28px;align-items:center}
+.bote form{display:grid;gap:20px;justify-items:start}
+.bote p{max-width:52ch}
+.bote .bizum{font-family:var(--serif);font-size:clamp(24px,2.6vw,34px);line-height:1.15;color:var(--vino);text-wrap:balance}
+.rueda{width:min(100%,300px);margin-inline:auto}.rueda svg{width:100%;height:auto;overflow:visible}
+.bote .ficha span,.bote .libre input{background:#fff}.bote .ficha input:checked+span{background:var(--tinta)}
+.bote .fallo{color:var(--vino)}
+
 /* ---------- Recomendador ---------- */
 .decide{background:var(--vino);color:#fff}
 .decide .dentro{display:grid;gap:36px}
@@ -241,6 +251,7 @@ dialog[open]{animation:panel .32s cubic-bezier(.2,.8,.2,1)}
   .resultado{padding:32px}
 }
 @media(min-width:1000px){
+  .bote .dentro{grid-template-columns:5fr 7fr;gap:64px}.rueda{width:min(100%,460px)}
   .cabeza{grid-template-columns:7fr 5fr;align-items:end}
   .decide .dentro{grid-template-columns:repeat(2,minmax(0,1fr));gap:64px;align-items:start}
   .escena{min-height:620px}
@@ -293,6 +304,22 @@ dialog[open]{animation:panel .32s cubic-bezier(.2,.8,.2,1)}
     <div class="rejilla" id="rejilla"></div>
     <p class="vacio" id="vacio" hidden>Aquí no hay nada. Los camellos han mirado dos veces.</p>
     <noscript><p class="vacio">Para ver los regalos hay que activar JavaScript en el navegador.</p></noscript>
+  </div>
+</section>
+
+<section class="seccion bote" id="bote">
+  <div class="dentro">
+    <div class="rueda" id="rueda" aria-hidden="true"></div>
+    <form id="form-bote" novalidate>
+      <h2>¿Prefieres regalar dinero?</h2>
+      <p>También me viene de maravilla: el coche necesita neumáticos nuevos. Y no hace falta envolverlos.</p>
+      <p class="bizum">Se agradecen Bizums para vivir en la metrópolis.</p>
+      <fieldset><legend>¿Cuánto quieres poner?</legend><div class="fichas" id="b-dinero"></div>
+        <div class="libre"><label for="bote-libre">Otra cantidad:</label><input id="bote-libre" name="bote-libre" inputmode="decimal" autocomplete="off" aria-describedby="bote-fallo"><span>€</span></div>
+        <p class="fallo" id="bote-fallo" role="alert" hidden></p></fieldset>
+      <button class="btn vino" type="submit" id="bote-ok">Añadir a mi cesta de Reyes</button>
+      <p id="bote-como"></p>
+    </form>
   </div>
 </section>
 
@@ -595,6 +622,14 @@ const REGALOS = [
   }
 ];
 
+/* Regalar dinero. Cambia aquí los textos y las cantidades (en euros).
+   No pongas tu teléfono ni tu cuenta: esta web la puede ver cualquiera. */
+const DINERO = {
+  nombre: "Para los neumáticos del coche",
+  cantidades: [20, 50, 100],
+  comoDarlo: "En mano, en un sobre o por Bizum. Si no tienes mi número, pídemelo."
+};
+
 /* Los combos usan los "id" de arriba. El total se calcula solo. */
 const COMBOS = [
   { nombre: "Oficina sin fisioterapeuta", ids: ["elevable", "base"], motivo: "Yo de pie y el portátil fresquito. Por una vez, los dos en buenas condiciones." },
@@ -681,6 +716,14 @@ ksix: ["#d3dad8", `${sombra(118,268,86,8)}
  <g transform="rotate(-8 96 130)"><rect x="56" y="54" width="80" height="152" rx="14" fill="#1b181b"/><rect x="61" y="59" width="70" height="142" rx="10" fill="url(#g-pantalla)"/><rect x="84" y="64" width="24" height="7" rx="3.5" fill="#1b181b"/>
  <circle cx="96" cy="134" r="22" fill="none" stroke="#fff" stroke-width="3.5"/><path fill="#fff" d="m99 119-12 18h8l-3 13 13-19h-8Z"/></g>
  <rect x="146" y="180" width="42" height="36" rx="13" fill="#fff"/><path fill="#dcd8d4" d="M175 180q13 0 13 13v10q0 13-13 13h-10q14-4 14-16v-8q0-10-4-12Z"/><path stroke="#c4bfba" stroke-width="1.6" d="M146 194h42"/><circle cx="167" cy="203" r="2.2" fill="#5fa06c"/>`],
+neumaticos: ["#dfe3e4", `<g transform="translate(120 160)"><ellipse cx="6" cy="106" rx="92" ry="9" opacity=".14"/>
+ <circle r="104" fill="#1b191c"/><path fill="#0f0e10" d="M74-73A104 104 0 0 1-73 74 104 104 0 0 0 74-73Z"/>
+ <g stroke="#39353b" stroke-width="5" stroke-linecap="round">${Array.from({ length: 36 }, (_, i) => `<path transform="rotate(${i * 10})" d="M-3-101 3-90"/>`).join("")}</g>
+ <circle r="84" fill="none" stroke="#3b373d" stroke-width="2"/><circle r="74" fill="none" stroke="#2c292e" stroke-width="6"/>
+ <circle r="66" fill="#8c8a8c"/><circle r="61" fill="#2a272c"/><circle r="40" fill="#5d5a5f"/>
+ ${[0, 72, 144, 216, 288].map(a => `<g transform="rotate(${a})"><path fill="#e4e2e2" d="M-9-10-15-61Q0-66 15-61L9-10Z"/><path fill="#b3b0b1" d="M3-10 6-63 15-61 9-10Z"/></g>`).join("")}
+ <circle r="63" fill="none" stroke="#d2cfcf" stroke-width="5"/><circle r="19" fill="#d2cfcf"/><circle r="13" fill="#6d1528"/><path fill="#e2bd6a" d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z"/>
+ <g transform="translate(66 80)"><ellipse cx="4" cy="24" rx="40" ry="7" opacity=".18"/>${[16, 5, -6].map(y => `<path fill="#a87a25" d="M-32 ${y}v9q0 9 32 9t32-9v-9Z"/><ellipse cy="${y}" rx="32" ry="10" fill="#e2bd6a"/>`).join("")}<ellipse cy="-6" rx="24" ry="6.500" fill="none" stroke="#b98a2f" stroke-width="2"/></g></g>`],
 perfume: ["#e3d3c6", `${sombra(128,272,66,8)}
  <path fill="#b98a2f" d="M88 60h64q4 0 4 4v46H84V64q0-4 4-4Z"/><path fill="#8f6a22" d="M134 60h18q4 0 4 4v46h-22Z"/><path fill="#e2bd6a" d="M90 60h10v50H90z"/><path fill="#f0d592" d="M86 60h68v5H84q0-4 2-5Z"/>
  <path fill="#7a5a1c" d="M94 110h52v9H94z"/>
@@ -871,16 +914,21 @@ try { const v = JSON.parse(localStorage.getItem(CLAVE)); if (Array.isArray(v)) c
 const sumar = ids => { const l = ids.map(por).filter(Boolean); return { total: l.reduce((s, g) => s + (g.cent || 0), 0), faltan: l.filter(g => g.cent === null).length, n: l.length }; };
 const totalTexto = s => s.faltan === s.n && s.n ? "Precio por confirmar" : s.faltan ? `desde ${eur(s.total)} + por confirmar` : eur(s.total);
 const mini = g => `<div class="mini">${imagen(g)}</div>`;
+const CLAVE_BOTE = CLAVE + "-bote"; let bote = 0;
+try { const b = Number(localStorage.getItem(CLAVE_BOTE)); if (Number.isInteger(b) && b > 0) bote = b; } catch (e) {}
 let visto = 0;
 function pintar(anima) {
-  try { localStorage.setItem(CLAVE, JSON.stringify(cesta)); } catch (e) {}
-  const s = sumar(cesta);
+  try { localStorage.setItem(CLAVE, JSON.stringify(cesta)); localStorage.setItem(CLAVE_BOTE, bote); } catch (e) {}
+  const s = sumar(cesta); if (bote) { s.n++; s.total += bote; }
+  $("#bote-ok").textContent = bote ? "Cambiar la cantidad" : "Añadir a mi cesta de Reyes";
+  $("#bote-como").textContent = (bote ? `Tienes ${eur(bote)} en la cesta. ` : "") + DINERO.comoDarlo;
   $$("[data-cesta]").forEach(b => b.dataset.en = cesta.includes(b.dataset.cesta) ? 1 : 0);
   $("#cuantos").textContent = s.n ? (s.n === 1 ? "1 regalo elegido" : s.n + " regalos elegidos") : "Tu cesta está vacía";
   $("#faltan").textContent = s.faltan ? `+ ${s.faltan} por confirmar` : "";
   const antes = visto; visto = s.total;
   if (!(anima && fx("contar", $("#suma"), antes, s.total))) { fx("parar"); $("#suma").textContent = eur(s.total); }
   $("#d-cuerpo").innerHTML = s.n ? cesta.map(por).map(g => `<div class="linea">${mini(g)}<div><h3>${esc(g.nombre)}</h3>${precioHTML(g)}${truco(g)}${g.detalle ? `<p class="talla">${esc(g.detalle).replace(/(\d) (mm|cm)/g, "$1&nbsp;$2")}</p>` : ""}<div class="pie">${comprar(g)}<button class="quitar" type="button" data-quitar="${esc(g.id)}" aria-label="Quitar ${esc(g.nombre)}">Quitar</button></div></div></div>`).join("")
+    + (bote ? `<div class="linea"><div class="mini">${dibujo("neumaticos")}</div><div><h3>${esc(DINERO.nombre)}</h3><p class="precio">${eur(bote)}</p><p class="talla">${esc(DINERO.comoDarlo)}</p><div class="pie"><button class="quitar" type="button" data-quitar="bote" aria-label="Quitar el dinero para los neumáticos">Quitar</button></div></div></div>` : "")
     + `<div class="d-total">Total<b>${s.faltan === s.n ? "Por confirmar" : eur(s.total)}</b>${s.faltan ? `<p>${s.faltan === 1 ? "Falta sumar 1 regalo que aún no tiene precio." : `Falta sumar ${s.faltan} regalos que aún no tienen precio.`}</p>` : ""}</div><p style="margin-top:14px">Cada regalo se compra en su tienda. Aquí no se paga nada.</p>`
     : `<p style="padding-block:20px 32px">Todavía no has elegido nada. No pasa nada: los camellos no cobran por horas.</p>`;
 }
@@ -888,8 +936,18 @@ function meter(ids, origen) { const n = ids.filter(i => libre(i) && !cesta.inclu
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-cesta],[data-quitar],[data-combo]"); if (!b) return;
   if (b.dataset.cesta) { if (cesta.includes(b.dataset.cesta)) { cesta = cesta.filter(i => i !== b.dataset.cesta); pintar(true); } else meter([b.dataset.cesta], b); }
-  else if (b.dataset.quitar) { cesta = cesta.filter(i => i !== b.dataset.quitar); pintar(); $("#t-cesta").focus(); }
+  else if (b.dataset.quitar) { if (b.dataset.quitar === "bote") bote = 0; else cesta = cesta.filter(i => i !== b.dataset.quitar); pintar(); $("#t-cesta").focus(); }
   else { meter(COMBOS[b.dataset.combo].ids, b); b.textContent = "Ya está en tu cesta"; setTimeout(() => b.textContent = "Añadir el combo", 2200); }
+});
+// Bote de los neumáticos
+$("#rueda").innerHTML = `<svg viewBox="10 50 224 224">${DIB.neumaticos[1]}</svg>`;
+$("#b-dinero").innerHTML = DINERO.cantidades.map((n, i) => `<label class="ficha"><input type="radio" name="bote" id="bote-${i}" value="${n}" ${i ? "" : "checked"}><span>${eur(n * 100).replace(",00", "")}</span></label>`).join("");
+$("#bote-libre").addEventListener("input", () => { const t = $("#bote-libre").value.trim(), l = $$("input[name=bote]"); if (t) l.forEach(x => x.checked = false); else if (l[0] && !l.some(x => x.checked)) l[0].checked = true; $("#bote-fallo").hidden = true; });
+$("#b-dinero").addEventListener("change", () => { $("#bote-libre").value = ""; $("#bote-fallo").hidden = true; });
+$("#form-bote").addEventListener("submit", e => {
+  e.preventDefault(); const t = $("#bote-libre").value.trim(), c = aCent(t || $("input[name=bote]:checked")?.value);
+  if (c === null) { $("#bote-fallo").textContent = "Escribe una cantidad mayor que cero, por ejemplo 30."; $("#bote-fallo").hidden = false; $("#bote-libre").focus(); return; }
+  bote = c; pintar(true); fx("volar", $("#bote-ok"));
 });
 const panel = $("#cesta");
 $("#abrir").addEventListener("click", () => { ocultar(true); panel.showModal ? panel.showModal() : panel.setAttribute("open", ""); panel.scrollTop = 0; });
