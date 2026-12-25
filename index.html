@@ -13,8 +13,11 @@
 <meta property="og:locale" content="es_ES">
 <meta property="og:title" content="Mi carta a los Reyes Magos">
 <meta property="og:description" content="Querida tía: he sido bueno. Más o menos. Aquí tienes mi carta, con reseñas de cosas que todavía no tengo.">
-<!-- Opcional: para que WhatsApp muestre una foto, sube una imagen y pon aquí su dirección completa:
-<meta property="og:image" content="https://tu-web/portada.jpg"> -->
+<!-- La foto de la vista previa. Si cambias de dirección, cámbiala también aquí -->
+<meta property="og:url" content="https://lu1smoreno.github.io/carta-reyes/">
+<meta property="og:image" content="https://lu1smoreno.github.io/carta-reyes/portada.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b98a2f' d='M16 1l3 12 12 3-12 3-3 12-3-12L1 16l12-3z'/%3E%3C/svg%3E">
 <!-- Tipografías incluidas en el propio archivo (Bodoni Moda y Hanken Grotesk, licencia SIL OFL) -->
 <style>
@@ -222,8 +225,9 @@ dialog[open]{animation:panel .32s cubic-bezier(.2,.8,.2,1)}
 @media(min-width:700px){
   .rejilla{grid-template-columns:repeat(3,minmax(0,1fr));gap:52px 20px}
   .marco{aspect-ratio:2/3}
-  .nota{grid-column:1/-1;padding:28px}
-  .favorito{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.favorito .marco{aspect-ratio:auto;height:100%}.favorito .rey{max-width:100%}.favorito .datos{padding-top:0;height:100%}
+  .nota{grid-column:span 2;padding:28px}
+  .segundo{grid-column:auto}.favorito:not(.segundo){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.segundo .marco{aspect-ratio:2/3}.segundo h3{font-size:clamp(20px,1.8vw,25px)}.segundo .lema{font-size:15px}
+  .favorito:not(.segundo) .marco{aspect-ratio:auto;height:100%}.favorito .rey{max-width:100%}.favorito:not(.segundo) .datos{padding-top:0;height:100%}
   .globo{font-size:16px;padding:10px 14px}.ir{font-size:16px}
   .voz{inset:calc(42% + 20px) 12px 12px}
   .filtros{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -237,7 +241,8 @@ dialog[open]{animation:panel .32s cubic-bezier(.2,.8,.2,1)}
   .decide .dentro{grid-template-columns:repeat(2,minmax(0,1fr));gap:64px;align-items:start}
   .escena{min-height:620px}
 }
-@media(min-width:1100px){.rejilla{grid-template-columns:repeat(4,minmax(0,1fr))}.nota{grid-column:auto;padding:24px}.nota h3{font-size:34px}}
+@media(min-width:1100px){.rejilla{grid-template-columns:repeat(4,minmax(0,1fr))}.nota{grid-column:span 3;padding:40px}
+  .segundo{grid-column:span 2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.segundo .marco{aspect-ratio:auto;height:100%}.segundo .datos{padding-top:0;height:100%}.segundo h3{font-size:clamp(28px,2.7vw,40px)}.segundo .lema{font-size:17px}}
 @media(min-width:900px){.saludo p{max-width:none}.horizonte{height:clamp(200px,28svh,420px)}.paso .caravana{width:min(44vw,56svh)}}
 
 /* Las escenas que no se ven, en pausa */
@@ -343,9 +348,9 @@ dialog[open]{animation:panel .32s cubic-bezier(.2,.8,.2,1)}
    - imagen:      ej. "img/abrigo.jpg" (vacío = sale el dibujo)
    - detalle:     la talla o la medida
    - ganas:       de 1 a 5
-   - favorito:    frase que sale en el regalo que más ilusión te hace.
-                  Ponla solo en uno. Sale el primero, en grande, y el
-                  recomendador lo propone siempre que quepa.
+   - favorito:    frase para destacar tus preferidos. Salen los primeros y
+                  más grandes, y el recomendador intenta incluirlos antes
+                  que el resto. Manda el que esté más arriba en la lista.
    - estilos:     para el recomendador: "practico", "elegante", "tecnologico"
    - No cambies el "id": lo usan los combos y los dibujos.
    Ojo con las comas del final de cada línea: tienen que seguir ahí.
@@ -367,20 +372,6 @@ const REGALOS = [
     resena: "Aún no lo tengo y ya me ha cambiado la vida. Mi espalda ha firmado esta carta conmigo."
   },
   {
-    id: "abrigo",
-    nombre: "Abrigo largo",
-    tienda: "Zara",
-    categoria: "Ropa",
-    precio: null,
-    aproximado: false,
-    link: "",
-    imagen: "",
-    detalle: "Talla M aprox. Mejor con ticket regalo",
-    ganas: 5,
-    estilos: ["elegante"],
-    resena: "Me lo he probado en sueños y hasta el perro del vecino me trató de usted."
-  },
-  {
     id: "rayban",
     nombre: "Ray-Ban Wayfarer RB2140",
     tienda: "Amevista",
@@ -391,22 +382,9 @@ const REGALOS = [
     imagen: "",
     detalle: "",
     ganas: 5,
+    favorito: "Las segundas de la lista. Con la mesa y estas gafas, yo ya soy feliz.",
     estilos: ["elegante"],
     resena: "Con ellas parece que tengo planes. Sin ellas, que he dormido poco. Las dos cosas son verdad."
-  },
-  {
-    id: "proyector",
-    nombre: "Proyector Magcubic HY350MAX Full HD",
-    tienda: "PcComponentes",
-    categoria: "Tecnología",
-    precio: 129.99,
-    aproximado: false,
-    link: "https://www.pccomponentes.com/proyector-magcubic-hy350max-full-hd-600-lumenes-135-led-lcd-smart-portatil",
-    imagen: "",
-    detalle: "",
-    ganas: 4,
-    estilos: ["tecnologico"],
-    resena: "Ya he elegido la pared, la peli y tu sitio en el sofá. Solo falta un detallito: el proyector."
   },
   {
     id: "maquinilla",
@@ -423,6 +401,20 @@ const REGALOS = [
     resena: "Mi Philips se ha jubilado sin avisar. Cada mañana me parezco un poco más a Melchor."
   },
   {
+    id: "cartera",
+    nombre: "Cartera en condiciones",
+    tienda: "La que tú veas",
+    categoria: "Accesorios",
+    precio: null,
+    aproximado: false,
+    link: "",
+    imagen: "",
+    detalle: "La necesito: la mía está reventada",
+    ganas: 4,
+    estilos: ["practico", "elegante"],
+    resena: "La mía está tan reventada que las tarjetas salen solas. Dinero no se cae, eso sí: no hay."
+  },
+  {
     id: "camisa",
     nombre: "Camisa blanca normal",
     tienda: "La que tú veas",
@@ -437,6 +429,34 @@ const REGALOS = [
     resena: "Dice «este chico tiene la vida resuelta». Que lo diga ella, porque a mí no me creen."
   },
   {
+    id: "abrigo",
+    nombre: "Abrigo largo",
+    tienda: "Zara",
+    categoria: "Ropa",
+    precio: null,
+    aproximado: false,
+    link: "",
+    imagen: "",
+    detalle: "Talla M aprox. Mejor con ticket regalo",
+    ganas: 3,
+    estilos: ["elegante"],
+    resena: "Me lo he probado en sueños y hasta el perro del vecino me trató de usted."
+  },
+  {
+    id: "proyector",
+    nombre: "Proyector Magcubic HY350MAX Full HD",
+    tienda: "PcComponentes",
+    categoria: "Tecnología",
+    precio: 129.99,
+    aproximado: false,
+    link: "https://www.pccomponentes.com/proyector-magcubic-hy350max-full-hd-600-lumenes-135-led-lcd-smart-portatil",
+    imagen: "",
+    detalle: "",
+    ganas: 3,
+    estilos: ["tecnologico"],
+    resena: "Ya he elegido la pared, la peli y tu sitio en el sofá. Solo falta un detallito: el proyector."
+  },
+  {
     id: "despertador",
     nombre: "Despertador amanecer muvit iO MIOLAMP006",
     tienda: "MediaMarkt",
@@ -446,7 +466,7 @@ const REGALOS = [
     link: "https://www.mediamarkt.es/es/product/_radio-despertador-muvit-io-miolamp006-simula-el-amanecer-sonidos-de-atardecer-y-ruido-blanco-radio-fm-altavoz-bluetooth-gris-1602938.html",
     imagen: "",
     detalle: "",
-    ganas: 4,
+    ganas: 3,
     estilos: ["practico", "tecnologico"],
     resena: "Me despertaría el amanecer y no el susto de siempre. Levantarme ya sería cosa mía, no pidamos milagros."
   },
@@ -460,7 +480,7 @@ const REGALOS = [
     link: "",
     imagen: "",
     detalle: "Talla M aprox. Si va por cintura, pregúntame",
-    ganas: 4,
+    ganas: 3,
     estilos: ["elegante"],
     resena: "Va con pinzas, como mi economía. Pero con muchísima mejor caída."
   },
@@ -474,7 +494,7 @@ const REGALOS = [
     link: "",
     imagen: "",
     detalle: "Talla 43-44, según la horma. Mejor con ticket regalo",
-    ganas: 4,
+    ganas: 3,
     estilos: ["elegante", "practico"],
     resena: "Por fin aguantaría una boda entera sin acabar bailando en calcetines. Mis pies ya han pedido canción."
   },
@@ -488,7 +508,7 @@ const REGALOS = [
     link: "https://www.pccomponentes.com/ksix-cube-3-en-1-cargador-inalambrico-magsafe-y-qi-apple-watch-y-airpods-15w-blanco",
     imagen: "",
     detalle: "",
-    ganas: 4,
+    ganas: 3,
     estilos: ["tecnologico", "practico"],
     resena: "El móvil y los AirPods compartiendo enchufe sin discutir. Un ejemplo para cualquier familia."
   },
@@ -608,7 +628,7 @@ proyector: ["#2a2226", `<path fill="url(#g-haz)" d="M108 188 150-20H420V190L128 
  <circle cx="92" cy="200" r="27" fill="#1a171a"/><circle cx="92" cy="200" r="19" fill="#3a3238"/><circle cx="92" cy="200" r="13" fill="#fff1c4"/><circle cx="87" cy="195" r="4.5" fill="#fff"/>
  <circle cx="42" cy="206" r="7" fill="#8e8883"/><circle cx="150" cy="206" r="7" fill="#8e8883"/><path stroke="#a8a29d" stroke-width="2.5" stroke-linecap="round" d="M78 238h28"/>`],
 camisa: ["#8f8078", `${percha.replace("#8b8580", "#d6cec7")}
- <path fill="#fbfaf8" d="M96 58 60 72q-11 5-14 18L24 224q-1 7 6 8l17 3q6 1 7-5l15-92 1 134q50 12 100 0l1-134 10 58q1 6 7 5l16-3q7-1 6-8L194 90q-3-13-14-18l-36-14Z"/>
+ <path fill="#fbfaf8" d="M96 58 60 72q-11 5-14 18L24 224q-1 7 6 8l17 3q6 1 7-5l15-92 1 134q50 12 100 0l1-134 15 92q1 6 7 5l17-3q7-1 6-8L194 90q-3-13-14-18l-36-14Z"/>
  <path fill="#dcd7d2" d="M150 74 171 138l-1 134q-22 6-44 6V84ZM171 138l15 92q1 4 4 5l-15-124ZM69 138l-15 92q-1 4-4 5l15-124Z"/>
  <path fill="#e9e5e1" d="M100 60h40l-20 26Z"/><path fill="#fff" d="M98 54 88 72l18 26 14-15ZM142 54l10 18-18 26-14-15Z"/><path fill="none" stroke="#c9c3bd" stroke-width="1.6" d="M98 54 88 72l18 26 14-15 14 15 18-26-10-18M112 90v187M128 90v187"/>
  <path fill="none" stroke="#c9c3bd" stroke-width="1.6" d="M143 116h20v22l-10 6-10-6ZM29 210l25 5M211 210l-25 5M82 200q6 34 2 62M156 190q-4 40 2 70"/>
@@ -636,6 +656,13 @@ ksix: ["#d3dad8", `${sombra(118,268,86,8)}
  <g transform="rotate(-8 96 130)"><rect x="56" y="54" width="80" height="152" rx="14" fill="#1b181b"/><rect x="61" y="59" width="70" height="142" rx="10" fill="url(#g-pantalla)"/><rect x="84" y="64" width="24" height="7" rx="3.5" fill="#1b181b"/>
  <circle cx="96" cy="134" r="22" fill="none" stroke="#fff" stroke-width="3.5"/><path fill="#fff" d="m99 119-12 18h8l-3 13 13-19h-8Z"/></g>
  <rect x="146" y="180" width="42" height="36" rx="13" fill="#fff"/><path fill="#dcd8d4" d="M175 180q13 0 13 13v10q0 13-13 13h-10q14-4 14-16v-8q0-10-4-12Z"/><path stroke="#c4bfba" stroke-width="1.6" d="M146 194h42"/><circle cx="167" cy="203" r="2.2" fill="#5fa06c"/>`],
+cartera: ["#c9b9a6", `<path fill="#000" opacity=".14" d="M42 226h164l12 14q-6 8-16 8H52q-8 0-10-8Z"/>
+ <g transform="rotate(-4 120 170)"><path fill="#4d6f5f" d="M60 104h112v40H60z"/><path fill="#3d5a4d" d="M66 110h100v30H66z"/><circle cx="116" cy="124" r="9" fill="#4d6f5f"/>
+ <rect x="74" y="112" width="96" height="50" rx="6" fill="#e2bd6a"/><path fill="#b98a2f" d="M74 122h96v9H74z"/>
+ <path fill="#3a2018" d="M34 136q0-10 10-10h152q10 0 10 10v90q0 10-10 10H44q-10 0-10-10Z"/><path fill="#5d3526" d="M34 146q0-8 10-8h152q10 0 10 8v78q0 10-10 10H44q-10 0-10-10Z"/>
+ <path fill="#4a291d" d="M150 138h46q10 0 10 8v78q0 10-10 10h-70q30-40 24-96Z"/><path fill="#7a4a37" d="M36 143q3-5 8-5h152q5 0 8 5-4-2-8-2H44q-4 0-8 2Z"/>
+ <path fill="none" stroke="#c79a78" stroke-width="1.600" stroke-dasharray="5 4" d="M42 148v74q0 5 5 5h146q5 0 5-5v-74"/>
+ <path fill="#6d3f2e" d="M206 166h-34q-14 0-14 14t14 14h34Z"/><path fill="none" stroke="#c79a78" stroke-width="1.500" stroke-dasharray="4 3" d="M204 171h-31q-9 0-9 9t9 9h31"/><circle cx="175" cy="180" r="5.500" fill="#d9ad55"/><circle cx="173.500" cy="178.500" r="2" fill="#f6e2b0"/></g>`],
 maquinilla: ["#cfd6d8", `${sombra(126,284,50,7)}<g transform="rotate(7 120 170)">
  <path fill="#1d1b1f" d="M88 112h64q8 60 2 104-3 40-8 58-3 8-12 8h-28q-9 0-12-8-5-18-8-58-6-44 2-104Z"/><path fill="#0f0e11" d="M130 112h22q8 60 2 104-3 40-8 58-3 8-12 8h-14q16-70 10-170Z"/><path fill="#46424a" d="M93 120q-6 54 0 98 2 28 6 44-8-20-10-46-4-50 0-96Z"/>
  <path fill="#bdb8b4" d="M84 88h72l-3 27H87Z"/><path fill="#918c88" d="M132 88h24l-3 27h-19Z"/><path fill="#e9e6e3" d="M80 74h80v15H80Z"/><path fill="#b4afab" d="M134 74h26v15h-26Z"/>
@@ -733,7 +760,7 @@ const FRASES = {
   elevable: "Sube más alto que mi camello.", base: "Fresquita, como noche en el desierto.", rayban: "Con tanta estrella, me hacen falta.",
   cable: "Más corto que mi lista de entregas.", ksix: "Carga más que mi camello.", proyector: "¿Echan la de los tres Reyes?",
   despertador: "Yo madrugo cada 6 de enero.", abrigo: "Esto abriga más que mi capa.", camisa: "Blanquísima. Ojo con el roscón.",
-  pantalon: "Con esa raya, hasta el camello posa.", zapatos: "Cómodos, por favor: yo vengo andando.", camiseta: "Gordita y buena, como el roscón.", maquinilla: "Mi barba ni tocarla, ¿eh?", limpiaparabrisas: "Así se ve bien la estrella."
+  pantalon: "Con esa raya, hasta el camello posa.", zapatos: "Cómodos, por favor: yo vengo andando.", camiseta: "Gordita y buena, como el roscón.", cartera: "Yo llevo el oro en un cofre. Pesa más.", maquinilla: "Mi barba ni tocarla, ¿eh?", limpiaparabrisas: "Así se ve bien la estrella."
 };
 const BUSCANDO = ["Mis pajes están buscando el enlace.", "Un paje lo busca. Otro busca al paje.", "Mis pajes lo buscan. Van en camello."];
 
@@ -742,7 +769,8 @@ const CORONA = `<path d="M1 14 0 3l5 4 3.500-7L12 7l5-4-1 11Z"/>`;
 const precioHTML = g => g.cent === null ? `<p class="precio falta">Precio por confirmar</p>` : `<p class="precio">${g.aproximado ? "aprox. " : ""}${eur(g.cent)}</p>`;
 const SIN_LINK = "Los pajes están buscando el enlace";
 const comprar = g => g.link ? `<a class="btn" href="${esc(g.link)}" target="_blank" rel="noopener noreferrer" aria-label="Comprar ${esc(g.nombre)} (se abre la tienda)">Comprar</a>` : `<button class="btn" type="button" disabled>${SIN_LINK}</button>`;
-const tarjeta = g => `<article class="regalo${g.favorito ? " favorito" : ""}" data-id="${esc(g.id)}">
+const FAV = G.filter(g => g.favorito);
+const tarjeta = g => `<article class="regalo${g.favorito ? (g === FAV[0] ? " favorito" : " favorito segundo") : ""}" data-id="${esc(g.id)}">
   <div class="marco"><div class="rey" aria-hidden="true"></div>
   ${g.link ? `<a class="foto" href="${esc(g.link)}" target="_blank" rel="noopener noreferrer" aria-label="Ver ${esc(g.nombre)} en la tienda">${imagen(g)}</a>` : `<button class="foto" type="button" aria-label="${esc(g.nombre)}: ver quién se asoma">${imagen(g)}</button>`}
   <div class="manos" aria-hidden="true"></div><div class="voz" aria-live="polite"></div></div>
@@ -855,8 +883,8 @@ function combinaciones(tope, estilo, lista = G) {
 // La siguiente propuesta: buena, pero que no se parezca a las que ya han salido
 function siguiente(todas, vistas) {
   const parecido = (a, b) => { const c = a.ids.filter(i => b.ids.includes(i)).length; return c / (a.ids.length + b.ids.length - c); };
-  // La primera propuesta lleva el favorito, si cabe
-  if (!vistas.length) { const f = todas.find(c => c.ids.some(i => por(i).favorito)); if (f) return f; }
+  // La primera propuesta lleva los favoritos que quepan, por orden
+  if (!vistas.length) { let q = todas; for (const f of FAV) { const con = q.filter(c => c.ids.includes(f.id)); if (con.length) q = con; } return q[0] || null; }
   let mejor = null, nota = -1;
   for (const c of todas) { if (vistas.includes(c)) continue; const n = c.valor * (1 - .6 * Math.max(0, ...vistas.map(v => parecido(c, v)))); if (n > nota) { nota = n; mejor = c; } }
   return mejor;
@@ -902,7 +930,7 @@ function mostrar(medir) {
   }
   vistas.push(c); estado.ahora = c;
   const n = c.ids.filter(i => afin(por(i), estilo)).length, p = PORQUE[estilo][(vistas.length - 1) % 2];
-  const razon = aviso || (c.ids.some(i => por(i).favorito) ? "Aquí va la mesa, que es lo que más ilusión me hace. Los camellos no han necesitado ni reunirse." : estilo !== "sorpresa" && !n ? `De estilo ${ESTILOS[estilo].toLowerCase()} no había nada por ese importe, así que los camellos han tirado de mis ganas.` : p);
+  const razon = aviso || (c.ids.includes("elevable") ? (c.ids.includes("rayban") ? "La mesa y las Ray-Ban juntas: lo que más ilusión me hace de toda la carta. Los camellos se han puesto en pie." : "Aquí va la mesa, que es lo que más ilusión me hace. Los camellos no han necesitado ni reunirse.") : estilo !== "sorpresa" && !n ? `De estilo ${ESTILOS[estilo].toLowerCase()} no había nada por ese importe, así que los camellos han tirado de mis ganas.` : p);
   cuerpo.innerHTML = `<div class="resultado"><h3>Los camellos han hablado</h3><div class="elegidos">${c.ids.map(i => elegido(por(i))).join("")}</div><p>${razon}</p>
    <div class="cuentas"><div>Total<b>${eur(c.total)}</b></div><div>Te sobran<b>${eur(tope - c.total)}</b></div></div>
    <div class="acciones"><button class="btn vino" type="button" id="quedo">Me lo quedo</button>${todas.length > 1 ? `<button class="btn hueco" type="button" id="otra">Otra combinación</button>` : ""}</div></div>`;
