@@ -142,6 +142,7 @@ legend{padding:0;margin-bottom:8px;font-weight:600}
 .favorito{grid-column:span 2}.favorito .marco{aspect-ratio:1}
 .lema{padding:10px 12px;border-radius:8px;background:var(--vino);color:#fff;font-size:17px;font-weight:600;line-height:1.35}
 .favorito h3{font-size:clamp(28px,2.7vw,40px)}
+.reservado .foto svg,.reservado .foto img{opacity:.38}.reservado .foto{background:#fff}
 .nota{grid-column:span var(--n2,1);display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:18px 14px;border-radius:12px;background:var(--vino);color:#fff}
 .nota h3{font-size:clamp(25px,3.4vw,52px)}
 .nota .caravana{width:min(100%,560px);margin-block:auto}.nota .caravana *{animation:none}
@@ -355,6 +356,8 @@ dialog[open]{animation:panel .32s cubic-bezier(.2,.8,.2,1)}
                   más grandes, y el recomendador intenta incluirlos antes
                   que el resto. Manda el que esté más arriba en la lista.
    - truco:       consejo para ahorrar (opcional). trucoLink es su enlace.
+   - reservado:   frase si alguien ya te lo regala (opcional). Se ve al final
+                  de la lista, pero no se puede comprar ni añadir.
    - estilos:     para el recomendador: "practico", "elegante", "tecnologico"
    - No cambies el "id": lo usan los combos y los dibujos.
    Ojo con las comas del final de cada línea: tienen que seguir ahí.
@@ -474,7 +477,8 @@ const REGALOS = [
     detalle: "",
     ganas: 3,
     estilos: ["tecnologico"],
-    resena: "Ya he elegido la pared, la peli y tu sitio en el sofá. Solo falta un detallito: el proyector."
+    reservado: "Ya me lo regalan",
+    resena: "Este ya tiene Rey asignado, así que no lo compres. Lo que sí queda libre es tu sitio en el sofá."
   },
   {
     id: "despertador",
@@ -596,7 +600,7 @@ const COMBOS = [
   { nombre: "Oficina sin fisioterapeuta", ids: ["elevable", "base"], motivo: "Yo de pie y el portátil fresquito. Por una vez, los dos en buenas condiciones." },
   { nombre: "De becario a director", ids: ["abrigo", "camisa", "pantalon", "zapatos"], motivo: "Todavía no sé qué dirigiría, pero iría impecable." },
   { nombre: "Conductor misterioso", ids: ["rayban", "limpiaparabrisas"], motivo: "Vería la carretera con sol y con lluvia. Un avance enorme." },
-  { nombre: "Trasnochar y madrugar", ids: ["proyector", "despertador"], motivo: "Uno me tiene despierto hasta las dos. El otro me perdona por la mañana." },
+  { nombre: "Persona a las siete de la mañana", ids: ["despertador", "maquinilla", "perfume"], motivo: "Despierto, con la barba en su sitio y oliendo bien. No me vais a reconocer." },
   { nombre: "Nunca más al uno por ciento", ids: ["ksix", "cable", "camiseta"], motivo: "Batería llena y camiseta limpia. Con eso ya se puede contestar al teléfono." }
 ];
 </script>
@@ -612,6 +616,7 @@ const eur = c => fmt.format(c / 100);
 const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const G = REGALOS.map(r => ({ ...r, cent: aCent(r.precio), link: /^https?:\/\//i.test((r.link || "").trim()) ? r.link.trim() : "", ganas: Math.min(5, Math.max(1, Math.round(r.ganas) || 1)), estilos: r.estilos || [] }));
 const por = id => G.find(g => g.id === id);
+const LIBRES = G.filter(g => !g.reservado), libre = id => LIBRES.some(g => g.id === id);
 // Las animaciones viven en FX (último script). Si fallan, la web sigue igual.
 const FX = {};
 const fx = (n, ...a) => { try { return FX[n]?.(...a); } catch (e) { return undefined; } };
@@ -791,21 +796,21 @@ const BUSCANDO = ["Mis pajes están buscando el enlace.", "Un paje lo busca. Otr
 
 /* ---------- Tarjetas ---------- */
 const CORONA = `<path d="M1 14 0 3l5 4 3.500-7L12 7l5-4-1 11Z"/>`;
-const precioHTML = g => g.cent === null ? `<p class="precio falta">Precio por confirmar</p>` : `<p class="precio">${g.aproximado ? "aprox. " : ""}${eur(g.cent)}</p>`;
+const precioHTML = g => g.reservado ? `<p class="precio falta">${esc(g.reservado)}</p>` : g.cent === null ? `<p class="precio falta">Precio por confirmar</p>` : `<p class="precio">${g.aproximado ? "aprox. " : ""}${eur(g.cent)}</p>`;
 const truco = g => g.truco ? `<div class="truco"><p>${esc(g.truco)}</p>${/^https?:\/\//i.test(g.trucoLink || "") ? `<a href="${esc(g.trucoLink)}" target="_blank" rel="noopener noreferrer">Conseguir el descuento</a>` : ""}</div>` : "";
 const SIN_LINK = "Los pajes están buscando el enlace";
-const comprar = g => g.link ? `<a class="btn" href="${esc(g.link)}" target="_blank" rel="noopener noreferrer" aria-label="Comprar ${esc(g.nombre)} (se abre la tienda)">Comprar</a>` : `<button class="btn" type="button" disabled>${SIN_LINK}</button>`;
+const comprar = g => g.reservado ? `<button class="btn" type="button" disabled>No disponible</button>` : g.link ? `<a class="btn" href="${esc(g.link)}" target="_blank" rel="noopener noreferrer" aria-label="Comprar ${esc(g.nombre)} (se abre la tienda)">Comprar</a>` : `<button class="btn" type="button" disabled>${SIN_LINK}</button>`;
 const FAV = G.filter(g => g.favorito);
-const tarjeta = g => `<article class="regalo${g.favorito ? (g === FAV[0] ? " favorito" : " favorito segundo") : ""}" data-id="${esc(g.id)}">
+const tarjeta = g => `<article class="regalo${g.favorito ? (g === FAV[0] ? " favorito" : " favorito segundo") : ""}${g.reservado ? " reservado" : ""}" data-id="${esc(g.id)}">
   <div class="marco"><div class="rey" aria-hidden="true"></div>
-  ${g.link ? `<a class="foto" href="${esc(g.link)}" target="_blank" rel="noopener noreferrer" aria-label="Ver ${esc(g.nombre)} en la tienda">${imagen(g)}</a>` : `<button class="foto" type="button" aria-label="${esc(g.nombre)}: ver quién se asoma">${imagen(g)}</button>`}
+  ${g.link && !g.reservado ? `<a class="foto" href="${esc(g.link)}" target="_blank" rel="noopener noreferrer" aria-label="Ver ${esc(g.nombre)} en la tienda">${imagen(g)}</a>` : `<button class="foto" type="button" aria-label="${esc(g.nombre)}: ver quién se asoma">${imagen(g)}</button>`}
   <div class="manos" aria-hidden="true"></div><div class="voz" aria-live="polite"></div></div>
   <div class="datos">${g.favorito ? `<p class="lema">${esc(g.favorito)}</p>` : ""}<h3>${esc(g.nombre)}</h3><p class="tienda">${esc(g.tienda)}</p>${precioHTML(g)}${truco(g)}
   ${g.detalle ? `<p class="talla">${esc(g.detalle).replace(/(\d) (mm|cm)/g, "$1&nbsp;$2")}</p>` : ""}
-  <p class="ganas"><span>Ganas</span><i role="img" aria-label="${g.ganas} de 5">${[1, 2, 3, 4, 5].map(n => `<svg viewBox="0 0 17 14" class="${n <= g.ganas ? "si" : ""}" aria-hidden="true">${CORONA}</svg>`).join("")}</i></p>
+  ${g.reservado ? "" : `<p class="ganas"><span>Ganas</span><i role="img" aria-label="${g.ganas} de 5">${[1, 2, 3, 4, 5].map(n => `<svg viewBox="0 0 17 14" class="${n <= g.ganas ? "si" : ""}" aria-hidden="true">${CORONA}</svg>`).join("")}</i></p>`}
   <p class="resena"><b role="img" aria-label="5 estrellas">★★★★★</b>«${esc(g.resena).replace(/«/g, "“").replace(/»/g, "”")}» — Luis</p>
-  ${comprar(g)}<button class="btn cesta-btn" type="button" data-cesta="${esc(g.id)}"><span class="no">Añadir a mi cesta de Reyes</span><span class="ya">En tu cesta. Toca para quitar</span></button></div></article>`;
-$("#rejilla").innerHTML = [...G].sort((a, b) => !!b.favorito - !!a.favorito).map(tarjeta).join("") + `<aside class="nota"><div class="caravana" data-caravana aria-hidden="true"></div><h3>¿Mucho donde elegir?</h3><p>Dime cuánto quieres gastar y los camellos hacen el resto.</p><a class="btn claro" href="#decide">Que decidan ellos</a></aside>`;
+  ${comprar(g)}${g.reservado ? "" : `<button class="btn cesta-btn" type="button" data-cesta="${esc(g.id)}"><span class="no">Añadir a mi cesta de Reyes</span><span class="ya">En tu cesta. Toca para quitar</span></button>`}</div></article>`;
+$("#rejilla").innerHTML = [...G].sort((a, b) => !!b.favorito - !!a.favorito || !!a.reservado - !!b.reservado).map(tarjeta).join("") + `<aside class="nota"><div class="caravana" data-caravana aria-hidden="true"></div><h3>¿Mucho donde elegir?</h3><p>Dime cuánto quieres gastar y los camellos hacen el resto.</p><a class="btn claro" href="#decide">Que decidan ellos</a></aside>`;
 
 $$("[data-caravana]").forEach(c => c.innerHTML = [0, 1, 2].map(camello).join(""));
 // El panel burdeos ocupa los huecos que queden en la última fila, haya los regalos que haya
@@ -819,7 +824,7 @@ $("#f-precio").innerHTML = Object.entries(TRAMOS).map(([v, t], i) => ficha("tram
 function filtrar() {
   const c = $("input[name=cat]:checked").value, t = $("input[name=tramo]:checked").value; let n = 0;
   ocultar(true);
-  $$(".regalo").forEach(el => { const g = por(el.dataset.id), si = (c === "Todo" || g.categoria === c) && TRAMOS[t][1](g); el.hidden = !si; el.classList.remove("espera"); n += si; });
+  $$(".regalo").forEach(el => { const g = por(el.dataset.id), si = (c === "Todo" || g.categoria === c) && (t === "todos" || !g.reservado) && TRAMOS[t][1](g); el.hidden = !si; el.classList.remove("espera"); n += si; });
   $(".nota").hidden = n !== G.length; $("#vacio").hidden = n > 0; $("#cuenta").textContent = n === 1 ? "1 regalo" : n + " regalos";
 }
 $(".filtros").addEventListener("change", filtrar);
@@ -833,7 +838,7 @@ function asomar(c, toque) {
   const g = por(c.dataset.id), k = turno++ % 3;
   $(".rey", c).innerHTML = reySVG(k); $(".manos", c).innerHTML = manosSVG(k);
   $(".manos svg", c).style.width = $(".rey", c).offsetWidth + "px";
-  $(".voz", c).innerHTML = `<p class="globo" style="margin:0"><span class="sr">${REYES[k].n}: </span>${g.link ? esc(FRASES[g.id] || "Buen ojo. Yo también lo quería.") : BUSCANDO[k]}</p>${toque && g.link ? `<a class="ir" href="${esc(g.link)}" target="_blank" rel="noopener noreferrer">Llévame a la tienda</a>` : ""}`;
+  $(".voz", c).innerHTML = `<p class="globo" style="margin:0"><span class="sr">${REYES[k].n}: </span>${g.reservado ? "Este ya tiene Rey. Busca otro." : g.link ? esc(FRASES[g.id] || "Buen ojo. Yo también lo quería.") : BUSCANDO[k]}</p>${toque && g.link && !g.reservado ? `<a class="ir" href="${esc(g.link)}" target="_blank" rel="noopener noreferrer">Llévame a la tienda</a>` : ""}`;
   c.classList.add("peek"); actual = c; desde = performance.now(); fx("asomar", c, k);
 }
 function ocultar(ya) {
@@ -853,7 +858,7 @@ $$(".regalo").forEach(c => {
   f.addEventListener("blur", () => { if (puntero === "tecla" && actual === c) ocultar(); });
   f.addEventListener("click", e => {
     const tactil = puntero === "touch" || puntero === "pen";
-    if (!tactil) { if (!por(c.dataset.id).link) asomar(c); return; }     // ratón y teclado: abre la tienda
+    if (!tactil) { if (f.tagName === "BUTTON") asomar(c); return; }     // ratón y teclado: abre la tienda
     if (actual !== c) { e.preventDefault(); asomar(c, true); }           // primer toque: sale el Rey
     else if (performance.now() - desde < 900) e.preventDefault();        // doble toque sin querer
   });
@@ -862,7 +867,7 @@ if ("IntersectionObserver" in window) { const vigia = new IntersectionObserver(e
 
 /* ---------- Cesta ---------- */
 const CLAVE = "carta-reyes-luis"; let cesta = [];
-try { const v = JSON.parse(localStorage.getItem(CLAVE)); if (Array.isArray(v)) cesta = [...new Set(v)].filter(por); } catch (e) {}
+try { const v = JSON.parse(localStorage.getItem(CLAVE)); if (Array.isArray(v)) cesta = [...new Set(v)].filter(libre); } catch (e) {}
 const sumar = ids => { const l = ids.map(por).filter(Boolean); return { total: l.reduce((s, g) => s + (g.cent || 0), 0), faltan: l.filter(g => g.cent === null).length, n: l.length }; };
 const totalTexto = s => s.faltan === s.n && s.n ? "Precio por confirmar" : s.faltan ? `desde ${eur(s.total)} + por confirmar` : eur(s.total);
 const mini = g => `<div class="mini">${imagen(g)}</div>`;
@@ -879,7 +884,7 @@ function pintar(anima) {
     + `<div class="d-total">Total<b>${s.faltan === s.n ? "Por confirmar" : eur(s.total)}</b>${s.faltan ? `<p>${s.faltan === 1 ? "Falta sumar 1 regalo que aún no tiene precio." : `Falta sumar ${s.faltan} regalos que aún no tienen precio.`}</p>` : ""}</div><p style="margin-top:14px">Cada regalo se compra en su tienda. Aquí no se paga nada.</p>`
     : `<p style="padding-block:20px 32px">Todavía no has elegido nada. No pasa nada: los camellos no cobran por horas.</p>`;
 }
-function meter(ids, origen) { const n = ids.filter(i => por(i) && !cesta.includes(i)); cesta.push(...n); pintar(n.length > 0); if (n.length) fx("volar", origen); }
+function meter(ids, origen) { const n = ids.filter(i => libre(i) && !cesta.includes(i)); cesta.push(...n); pintar(n.length > 0); if (n.length) fx("volar", origen); }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-cesta],[data-quitar],[data-combo]"); if (!b) return;
   if (b.dataset.cesta) { if (cesta.includes(b.dataset.cesta)) { cesta = cesta.filter(i => i !== b.dataset.cesta); pintar(true); } else meter([b.dataset.cesta], b); }
@@ -893,7 +898,7 @@ $("#cerrar").addEventListener("click", cerrar);
 panel.addEventListener("click", e => { if (e.target === panel) cerrar(); });
 
 /* ---------- Combos ---------- */
-$("#lista-combos").innerHTML = COMBOS.map((c, i) => { const l = c.ids.map(por).filter(Boolean); return `<article class="combo"><div class="tira">${l.map(mini).join("")}</div><h3>${esc(c.nombre)}</h3><p>${esc(c.motivo)}</p><ul>${l.map(g => `<li>${esc(g.nombre)}</li>`).join("")}</ul><p class="total">${totalTexto(sumar(c.ids))}</p><button class="btn vino" type="button" data-combo="${i}">Añadir el combo</button></article>`; }).join("");
+$("#lista-combos").innerHTML = COMBOS.map((c, i) => { const l = c.ids.filter(libre).map(por); if (!l.length) return ""; return `<article class="combo"><div class="tira">${l.map(mini).join("")}</div><h3>${esc(c.nombre)}</h3><p>${esc(c.motivo)}</p><ul>${l.map(g => `<li>${esc(g.nombre)}</li>`).join("")}</ul><p class="total">${totalTexto(sumar(l.map(g => g.id)))}</p><button class="btn vino" type="button" data-combo="${i}">Añadir el combo</button></article>`; }).join("");
 
 /* ---------- Recomendador: todo se calcula aquí, sin enviar nada ---------- */
 const ESTILOS = { practico: "Práctico", elegante: "Elegante", tecnologico: "Tecnológico", sorpresa: "Sorpréndeme" };
@@ -901,7 +906,7 @@ $("#p-dinero").innerHTML = [25, 50, 100, 150, 200].map(n => ficha("dinero", n, n
 $("#p-estilo").innerHTML = Object.entries(ESTILOS).map(([v, t]) => ficha("estilo", v, t, v === "sorpresa")).join("");
 const afin = (g, e) => e !== "sorpresa" && g.estilos.includes(e);
 // Devuelve TODAS las combinaciones que caben en el presupuesto, de mejor a peor
-function combinaciones(tope, estilo, lista = G) {
+function combinaciones(tope, estilo, lista = LIBRES) {
   const valor = g => g.ganas * (afin(g, estilo) ? 3 : 1);
   const l = lista.filter(g => g.cent !== null && g.cent <= tope).sort((a, b) => valor(b) - valor(a)).slice(0, 16), out = [];
   const sigue = (i, ids, t, v) => { if (i === l.length) { if (ids.length) out.push({ ids, total: t, valor: v }); return; } if (t + l[i].cent <= tope) sigue(i + 1, [...ids, l[i].id], t + l[i].cent, v + valor(l[i])); sigue(i + 1, ids, t, v); };
@@ -952,7 +957,7 @@ function mostrar(medir) {
   const { tope, estilo, todas, vistas } = estado; let aviso = "", c = siguiente(todas, vistas);
   if (!c && todas.length) { vistas.length = 0; c = siguiente(todas, vistas); aviso = "Ya has visto todas. Volvemos a la primera, que era la buena."; }
   if (!c) {
-    const b = G.filter(g => g.cent !== null).sort((a, b) => a.cent - b.cent)[0];
+    const b = LIBRES.filter(g => g.cent !== null).sort((a, b) => a.cent - b.cent)[0];
     cuerpo.innerHTML = `<div class="resultado"><h3>Con ${eur(tope)} no arranca ni el camello</h3><p>Se agradece igual, y además no hace falta.${b ? " Si te animas, lo más barato de la carta es esto:" : ""}</p>${b ? `<div class="elegidos">${elegido(b)}</div><div class="acciones"><button class="btn vino" type="button" data-cesta="${b.id}"><span class="no">Añadir a mi cesta de Reyes</span></button></div>` : ""}</div>`;
     $("#escena-voz").textContent = "No hay nada para ese importe."; return;
   }
