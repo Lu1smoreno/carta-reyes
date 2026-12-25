@@ -125,6 +125,9 @@ legend{padding:0;margin-bottom:8px;font-weight:600}
 .precio{font-size:19px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
 .precio.falta{font-size:16px;font-weight:600;color:var(--vino)}
 .talla{width:100%;padding:8px 10px;border-radius:8px;background:var(--piedra);font-size:15px;font-weight:600;line-height:1.3}
+.truco{width:100%;padding:10px 12px 0;border-radius:8px;background:#f3e6c6;font-size:16px;line-height:1.35}
+.truco a{display:inline-flex;align-items:center;min-height:44px;color:var(--vino);font-weight:700;text-underline-offset:3px}
+.linea .truco{margin-top:8px}
 .ganas{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:15px}
 .ganas i{display:flex;gap:2px}.ganas svg{width:17px;height:14px;fill:#cfcac5}.ganas svg.si{fill:var(--oro)}
 .resena{font-size:15px;line-height:1.42;margin-bottom:auto;padding-bottom:6px}
@@ -351,6 +354,7 @@ dialog[open]{animation:panel .32s cubic-bezier(.2,.8,.2,1)}
    - favorito:    frase para destacar tus preferidos. Salen los primeros y
                   más grandes, y el recomendador intenta incluirlos antes
                   que el resto. Manda el que esté más arriba en la lista.
+   - truco:       consejo para ahorrar (opcional). trucoLink es su enlace.
    - estilos:     para el recomendador: "practico", "elegante", "tecnologico"
    - No cambies el "id": lo usan los combos y los dibujos.
    Ojo con las comas del final de cada línea: tienen que seguir ahí.
@@ -368,6 +372,8 @@ const REGALOS = [
     detalle: "",
     ganas: 5,
     favorito: "El que más ilusión me hace. La mesa eléctrica que sube y baja: si solo puede ser uno, que sea este.",
+    truco: "Truco: si te apuntas a su newsletter, te descuentan 10 € en la primera compra.",
+    trucoLink: "https://www.flexispot.es/newsletter",
     estilos: ["practico", "tecnologico"],
     resena: "Aún no lo tengo y ya me ha cambiado la vida. Mi espalda ha firmado esta carta conmigo."
   },
@@ -767,6 +773,7 @@ const BUSCANDO = ["Mis pajes están buscando el enlace.", "Un paje lo busca. Otr
 /* ---------- Tarjetas ---------- */
 const CORONA = `<path d="M1 14 0 3l5 4 3.500-7L12 7l5-4-1 11Z"/>`;
 const precioHTML = g => g.cent === null ? `<p class="precio falta">Precio por confirmar</p>` : `<p class="precio">${g.aproximado ? "aprox. " : ""}${eur(g.cent)}</p>`;
+const truco = g => g.truco ? `<div class="truco"><p>${esc(g.truco)}</p>${/^https?:\/\//i.test(g.trucoLink || "") ? `<a href="${esc(g.trucoLink)}" target="_blank" rel="noopener noreferrer">Conseguir el descuento</a>` : ""}</div>` : "";
 const SIN_LINK = "Los pajes están buscando el enlace";
 const comprar = g => g.link ? `<a class="btn" href="${esc(g.link)}" target="_blank" rel="noopener noreferrer" aria-label="Comprar ${esc(g.nombre)} (se abre la tienda)">Comprar</a>` : `<button class="btn" type="button" disabled>${SIN_LINK}</button>`;
 const FAV = G.filter(g => g.favorito);
@@ -774,7 +781,7 @@ const tarjeta = g => `<article class="regalo${g.favorito ? (g === FAV[0] ? " fav
   <div class="marco"><div class="rey" aria-hidden="true"></div>
   ${g.link ? `<a class="foto" href="${esc(g.link)}" target="_blank" rel="noopener noreferrer" aria-label="Ver ${esc(g.nombre)} en la tienda">${imagen(g)}</a>` : `<button class="foto" type="button" aria-label="${esc(g.nombre)}: ver quién se asoma">${imagen(g)}</button>`}
   <div class="manos" aria-hidden="true"></div><div class="voz" aria-live="polite"></div></div>
-  <div class="datos">${g.favorito ? `<p class="lema">${esc(g.favorito)}</p>` : ""}<h3>${esc(g.nombre)}</h3><p class="tienda">${esc(g.tienda)}</p>${precioHTML(g)}
+  <div class="datos">${g.favorito ? `<p class="lema">${esc(g.favorito)}</p>` : ""}<h3>${esc(g.nombre)}</h3><p class="tienda">${esc(g.tienda)}</p>${precioHTML(g)}${truco(g)}
   ${g.detalle ? `<p class="talla">${esc(g.detalle).replace(/(\d) (mm|cm)/g, "$1&nbsp;$2")}</p>` : ""}
   <p class="ganas"><span>Ganas</span><i role="img" aria-label="${g.ganas} de 5">${[1, 2, 3, 4, 5].map(n => `<svg viewBox="0 0 17 14" class="${n <= g.ganas ? "si" : ""}" aria-hidden="true">${CORONA}</svg>`).join("")}</i></p>
   <p class="resena"><b role="img" aria-label="5 estrellas">★★★★★</b>«${esc(g.resena).replace(/«/g, "“").replace(/»/g, "”")}» — Luis</p>
@@ -847,7 +854,7 @@ function pintar(anima) {
   $("#faltan").textContent = s.faltan ? `+ ${s.faltan} por confirmar` : "";
   const antes = visto; visto = s.total;
   if (!(anima && fx("contar", $("#suma"), antes, s.total))) { fx("parar"); $("#suma").textContent = eur(s.total); }
-  $("#d-cuerpo").innerHTML = s.n ? cesta.map(por).map(g => `<div class="linea">${mini(g)}<div><h3>${esc(g.nombre)}</h3>${precioHTML(g)}${g.detalle ? `<p class="talla">${esc(g.detalle).replace(/(\d) (mm|cm)/g, "$1&nbsp;$2")}</p>` : ""}<div class="pie">${comprar(g)}<button class="quitar" type="button" data-quitar="${esc(g.id)}" aria-label="Quitar ${esc(g.nombre)}">Quitar</button></div></div></div>`).join("")
+  $("#d-cuerpo").innerHTML = s.n ? cesta.map(por).map(g => `<div class="linea">${mini(g)}<div><h3>${esc(g.nombre)}</h3>${precioHTML(g)}${truco(g)}${g.detalle ? `<p class="talla">${esc(g.detalle).replace(/(\d) (mm|cm)/g, "$1&nbsp;$2")}</p>` : ""}<div class="pie">${comprar(g)}<button class="quitar" type="button" data-quitar="${esc(g.id)}" aria-label="Quitar ${esc(g.nombre)}">Quitar</button></div></div></div>`).join("")
     + `<div class="d-total">Total<b>${s.faltan === s.n ? "Por confirmar" : eur(s.total)}</b>${s.faltan ? `<p>${s.faltan === 1 ? "Falta sumar 1 regalo que aún no tiene precio." : `Falta sumar ${s.faltan} regalos que aún no tienen precio.`}</p>` : ""}</div><p style="margin-top:14px">Cada regalo se compra en su tienda. Aquí no se paga nada.</p>`
     : `<p style="padding-block:20px 32px">Todavía no has elegido nada. No pasa nada: los camellos no cobran por horas.</p>`;
 }
